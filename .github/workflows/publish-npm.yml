@@ -1,0 +1,37 @@
+name: Publish npm
+
+# Publishes @uraiai/uraijs-cli to the npm registry. Fires automatically when the
+# uraijs build workflow creates a Release on this repo (a PAT-created release
+# does trigger workflows), and can also be run manually against an existing tag.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (e.g. v0.1.0)"
+        required: true
+        type: string
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Set version to match the release tag and publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          npm version "${TAG#v}" --no-git-tag-version --allow-same-version
+          npm publish --access public

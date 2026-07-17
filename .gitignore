@@ -1,0 +1,4 @@
+node_modules/
+# The downloaded platform binary (fetched at install/first-run).
+bin/uraijs-bin
+*.tgz

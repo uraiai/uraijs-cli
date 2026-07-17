@@ -1,0 +1,28 @@
+{
+  "name": "@uraiai/uraijs-cli",
+  "version": "0.1.0",
+  "description": "Urai developer CLI — local development and CI for Urai tools, workflows, and libraries.",
+  "keywords": ["urai", "cli", "tools", "workflows", "typescript"],
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uraiai/uraijs-cli.git"
+  },
+  "bin": {
+    "uraijs": "bin/uraijs.js"
+  },
+  "scripts": {
+    "postinstall": "node ./install.js"
+  },
+  "files": [
+    "bin/uraijs.js",
+    "lib/",
+    "install.js",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "os": ["darwin", "linux"],
+  "cpu": ["arm64", "x64"]
+}
