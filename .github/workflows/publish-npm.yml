@@ -1,8 +1,12 @@
 name: Publish npm
 
-# Publishes @uraiai/uraijs-cli to the npm registry. Fires automatically when the
-# uraijs build workflow creates a Release on this repo (a PAT-created release
-# does trigger workflows), and can also be run manually against an existing tag.
+# Publishes @uraiai/uraijs-cli to the npm registry via OIDC "trusted publishing"
+# — no long-lived NPM token to store or rotate. Fires when the uraijs build
+# workflow creates a Release here (a PAT-created release triggers workflows), and
+# can be run manually against an existing tag.
+#
+# One-time setup on npmjs.com: package settings -> Trusted Publisher ->
+# GitHub Actions -> org `uraiai`, repo `uraijs-cli`, workflow `publish-npm.yml`.
 on:
   release:
     types: [published]
@@ -13,11 +17,13 @@ on:
         required: true
         type: string
 
+permissions:
+  id-token: write # OIDC token for trusted publishing
+  contents: read
+
 jobs:
   publish:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,13 +31,16 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           registry-url: "https://registry.npmjs.org"
+
+      # Trusted publishing requires a recent npm (>= 11.5.1).
+      - name: Update npm
+        run: npm install -g npm@latest
 
       - name: Set version to match the release tag and publish
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           npm version "${TAG#v}" --no-git-tag-version --allow-same-version
-          npm publish --access public
+          npm publish --provenance --access public
