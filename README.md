@@ -29,3 +29,14 @@ uraijs lib link acme/x ../x  # point urai:lib/acme/x at a local checkout
 stderr); every command returns a meaningful exit code, so it drops straight into
 CI.
 
+
+## Documentation
+
+- **[docs/cli.md](docs/cli.md)** — full command reference (init, dev, call,
+  schema, test, types, lib, workflow, eval) and the `urai.toml` manifest.
+- **[docs/secrets.md](docs/secrets.md)** — secrets & variables: how to provide
+  them (env / file / inline + precedence), how to read them in code
+  (`meta.secrets` vs async `urai:secrets`), `uraijs secrets detect`, CI usage,
+  and local-vs-production parity.
+
+
